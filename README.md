@@ -108,8 +108,12 @@ Run expectancy (RE24), linear weights, and wOBA, wRAA and wRC, measured from the
 events of any set of games:
 
 ```python
+from pathlib import Path
+
 import pyrio
 from pyrio import AtBatResult, Bases, Character
+
+games = [pyrio.read_game(p) for p in Path("StatFiles").glob("*.json")]
 
 expectancy = pyrio.run_expectancy(games)      # average runs to the end of the half
 expectancy[Bases.FIRST, 1]                    # from a runner on first, one out

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "projectrio"
-version = "1.0.0"
+version = "1.0.1"
 description = "Project Rio for Python: Mario Superstar Baseball stat files, game data and the Rio web API"
 readme = "README.md"
 license = "MIT"
@@ -36,8 +36,9 @@ all = ["projectrio[web,pandas,plot]"]
 pyrio = "pyrio.__main__:main"
 
 [project.urls]
-Repository = "https://github.com/matt-gree/pyrio"
-Issues = "https://github.com/matt-gree/pyrio/issues"
+Repository = "https://github.com/ProjectRio/pyrio"
+Issues = "https://github.com/ProjectRio/pyrio/issues"
+Changelog = "https://github.com/ProjectRio/pyrio/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
