@@ -135,7 +135,7 @@ Guidelines, with the reasoning so you can judge edge cases.
 
 **Still to do (from the plan):** mkdocs-material API docs with a cookbook page.
 
-**Branches and PRs.** Work on feature branches, PR into `main`. Keep PRs focused — refactors, features and fixes separately when reasonable. (The 1.0 rebuild is the exception: it lands as one branch, `v1.0.0-prep`.)
+**Branches and PRs.** Work on feature branches, PR into `main`. Keep PRs focused — refactors, features and fixes separately when reasonable.
 
 ---
 

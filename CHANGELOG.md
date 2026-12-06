@@ -4,6 +4,21 @@ All notable changes to pyrio are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and pyrio uses
 [semantic versioning](https://semver.org/) from 1.0.0 on.
 
+## [1.0.1] - 2026-12-06
+
+No code changes.
+
+### Changed
+
+- The repository moved to [ProjectRio/pyrio](https://github.com/ProjectRio/pyrio). The
+  package's Repository and Issues links point there, and Issues are open for bug
+  reports. The old `matt-gree/pyrio` URLs redirect.
+- The package metadata links to this changelog.
+
+### Fixed
+
+- The README's run-values example defines `games` before using it.
+
 ## [1.0.0] - 2026-11-26
 
 A rebuild, planned in [`docs/v1.0.0-audit.md`](docs/v1.0.0-audit.md). Nothing from
@@ -210,4 +225,5 @@ Everything from 0.1.0. Where it went:
 The first packaged release: stat-file parsing, the web client and the domain helpers
 in a flat layout.
 
-[1.0.0]: https://github.com/matt-gree/pyrio/releases/tag/v1.0.0
+[1.0.1]: https://github.com/ProjectRio/pyrio/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/ProjectRio/pyrio/releases/tag/v1.0.0
