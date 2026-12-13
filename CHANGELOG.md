@@ -4,6 +4,22 @@ All notable changes to pyrio are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and pyrio uses
 [semantic versioning](https://semver.org/) from 1.0.0 on.
 
+## [Unreleased]
+
+### Added
+
+- **Synthetic HUDs.** `pyrio.synthetic.synthetic_hud()` makes the HUD a Rio 2.3.0
+  client writes mid-game, for any situation: inning and half, outs, runners, count, the
+  exact score (`score=(away, home)`) or the home side's lead (`lead`), rosters, stadium,
+  rules and players. It simulates the game plate appearance by plate appearance, so the
+  box score, pitcher lines, scores and runners agree, and checks every HUD for
+  consistency, against the 2.3.0 loader's checks and by reading it back with
+  `read_hud`. `SyntheticHUD.write()` writes `hud.json` and `decoded.hud.json` the way a
+  client's `User/HudFiles` holds them, and `python -m pyrio.synthetic` does it from the
+  command line (`--suite` writes one HUD per situation the crash-resume path has to
+  restore). A seed gives the same files every time. Moved from the standalone
+  MSB-simulator (`hud_randomizer.py`), which it replaces.
+
 ## [1.0.1] - 2026-12-06
 
 No code changes.

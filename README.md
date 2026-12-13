@@ -167,6 +167,22 @@ stat file records, flies the ball, and (`play_out`) plays it on against each sta
 collision mesh and hazards. `pyrio.geometry` holds the stadiums: walls, boundary,
 collision triangles, hazards, fielder starting spots and lockouts.
 
+## Synthetic HUD files
+
+```python
+from pyrio.synthetic import synthetic_hud
+
+hud = synthetic_hud(innings_selected=3, inning=3, half_inning=0, outs=2,
+                    runners=frozenset({1, 3}), lead=0, seed=1)   # tied, corners, 2 out
+hud.errors                     # [] when every check passed
+hud.write("User/HudFiles")     # hud.json and decoded.hud.json, ready to resume from
+```
+
+`pyrio.synthetic` fakes the HUD a Rio 2.3.0 client writes mid-game, for testing the
+crash-resume path and tools that read HUDs. It simulates the game up to the requested
+moment, so every stat in the file agrees, and checks each file against the 2.3.0
+loader's rules and `read_hud`. `python -m pyrio.synthetic --help` lists the options.
+
 ## Drawing and DataFrames
 
 ```python
