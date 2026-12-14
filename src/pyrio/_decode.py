@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -256,10 +256,10 @@ class _Node:
 
     def nodes(self, key: str) -> list[_Node]:
         value = self.value(key)
-        if not isinstance(value, list):
+        if not isinstance(value, list | tuple):
             raise self.error(f"expected a list, got {type(value).__name__}", key)
         items: list[_Node] = []
-        for index, item in enumerate(cast("list[object]", value)):
+        for index, item in enumerate(cast("Sequence[object]", value)):
             where = f"{self._where}.{key}[{index}]" if self._where else f"{key}[{index}]"
             if not isinstance(item, Mapping):
                 raise StatFileError("expected an object", path=self._path, key=where)
@@ -287,10 +287,10 @@ class _Node:
     def per_position(self, key: str) -> dict[Position, int]:
         # Written as an empty list, or a list holding one {position label: count}.
         value = self.value(key)
-        if not isinstance(value, list):
+        if not isinstance(value, list | tuple):
             raise self.error(f"expected a list, got {type(value).__name__}", key)
         counts: dict[Position, int] = {}
-        for entry in cast("list[object]", value):
+        for entry in cast("Sequence[object]", value):
             if not isinstance(entry, Mapping):
                 raise self.error("expected a list of objects", key)
             for label, count in cast("Mapping[object, object]", entry).items():
@@ -1062,9 +1062,9 @@ def _inning_runs(root: _Node, key: str, inning: int, runs: int) -> tuple[int, ..
     if not root.has(key):
         return None
     value = root.value(key)
-    if not isinstance(value, list):
+    if not isinstance(value, list | tuple):
         raise root.error("expected a list", key)
-    innings = [root.as_integer(item, key) for item in cast("list[object]", value)]
+    innings = [root.as_integer(item, key) for item in cast("Sequence[object]", value)]
     if runs and 0 < inning <= len(innings):
         innings[inning - 1] += runs
     return tuple(innings)

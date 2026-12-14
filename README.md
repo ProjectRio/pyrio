@@ -170,18 +170,29 @@ collision triangles, hazards, fielder starting spots and lockouts.
 ## Synthetic HUD files
 
 ```python
-from pyrio.synthetic import synthetic_hud
+from pyrio import Bases, Side, read_game
+from pyrio.synthetic import hud_from_game, synthetic_hud
 
-hud = synthetic_hud(innings_selected=3, inning=3, half_inning=0, outs=2,
-                    runners=frozenset({1, 3}), lead=0, seed=1)   # tied, corners, 2 out
-hud.errors                     # [] when every check passed
+hud = synthetic_hud(innings_selected=3, inning=3, batting_side=Side.AWAY, outs=2,
+                    bases={Bases.FIRST: "Toad(R)", Bases.THIRD: "Mario"},
+                    lead=0, tag_set_id=74, seed=1)   # tied, corners, 2 out, a ranked mode
+hud.errors                     # () when every check passed
+hud.plays                      # the game so far, a line per play
+print(hud)                     # Top 3 | Player 1 2 - 2 Player 2 | 2 out, ...
 hud.write("User/HudFiles")     # hud.json and decoded.hud.json, ready to resume from
+
+game = read_game("stat_file.json")
+hud_from_game(game, 20, is_play_over=True)   # the file this game wrote after event 20
 ```
 
 `pyrio.synthetic` fakes the HUD a Rio 2.3.0 client writes mid-game, for testing the
-crash-resume path and tools that read HUDs. It simulates the game up to the requested
-moment, so every stat in the file agrees, and checks each file against the 2.3.0
-loader's rules and `read_hud`. `python -m pyrio.synthetic --help` lists the options.
+crash-resume path and tools that read HUDs. It plays a game up to the requested moment,
+each plate appearance drawn from what real ones did in the same base-out state, and counts
+the box score and stamina the way the game does, so every stat in the file agrees and the
+game looks like a real one. The game mode (`tag_set_id`) sets the rules, such as whether a
+character may be on the field twice. Each file is checked against the 2.3.0 loader's rules
+and `read_hud`. A seed makes the same file again within one pyrio version.
+`python -m pyrio.synthetic --help` lists the options.
 
 ## Drawing and DataFrames
 

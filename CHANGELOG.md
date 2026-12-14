@@ -9,16 +9,58 @@ All notable changes to pyrio are recorded here. The format follows
 ### Added
 
 - **Synthetic HUDs.** `pyrio.synthetic.synthetic_hud()` makes the HUD a Rio 2.3.0
-  client writes mid-game, for any situation: inning and half, outs, runners, count, the
-  exact score (`score=(away, home)`) or the home side's lead (`lead`), rosters, stadium,
-  rules and players. It simulates the game plate appearance by plate appearance, so the
-  box score, pitcher lines, scores and runners agree, and checks every HUD for
-  consistency, against the 2.3.0 loader's checks and by reading it back with
-  `read_hud`. `SyntheticHUD.write()` writes `hud.json` and `decoded.hud.json` the way a
-  client's `User/HudFiles` holds them, and `python -m pyrio.synthetic` does it from the
-  command line (`--suite` writes one HUD per situation the crash-resume path has to
-  restore). A seed gives the same files every time. Moved from the standalone
-  MSB-simulator (`hud_randomizer.py`), which it replaces.
+  client writes mid-game, for any moment: inning and batting side, outs, `bases` (which
+  bases are occupied, or who is on them), count, the exact score (`away_score` and
+  `home_score`) or the home side's lead (`lead`), and with `is_play_over` the file written
+  after a play, whose `result` it can choose. It also takes the batter, pitcher, rosters,
+  captains, fielding positions, star meters (`away_stars`, `home_stars`), stadium, players
+  and ports. Characters and the stadium can be given as enum members or as names their
+  `parse()` reads. The game mode (`tag_set_id`) sets the rules: ranked modes put no
+  character on the field twice, and modes can ban characters or turn off superstars, star
+  skills or star-pitch stamina. `duplicates`, `superstars` and `star_skills` override
+  them. Every parameter is keyword-only.
+
+  It plays a game plate appearance by plate appearance up to the moment. Each plate
+  appearance is drawn from what real ones did in the same base-out state (33,251 Rio Web
+  games from 2.0.0 on), weighted by how the batter and pitcher hit and pitch, with star
+  pitches and star hits as often as in real games. The tables also give each team's
+  picks, batting order and positions, and how often pitchers are relieved. Games end
+  where real ones do, the mercy rule included. The box score follows the game's own
+  counting (`stat_tracking.c` in the decomp): sacrifice flies and bunts aren't at-bats;
+  a run or a star pitch drains the stamina of the pitcher who threw the pitch, but a run
+  is charged to the pitcher who let that runner on; and runs on a caught or forced third
+  out don't count. The previous event's contact is a real swing played again with
+  `pyrio.sim` for this batter at this stadium, so a home run clears the wall.
+
+  Every file is checked for consistency, against the 2.3.0 loader's rules, and by reading
+  it back with `read_hud`. A request the game can't reach raises `ValueError` before
+  anything is simulated (a play that would end the game, since the client writes no file
+  after it; a lead the mercy rule would have ended; a result the count, outs or bases
+  rule out); one real games almost never reach raises `SimulationError`, a `RioError`.
+  `SyntheticHUD` is a frozen record holding both files read-only, the errors, the
+  play-by-play and the seed, which makes the same HUD again with the same arguments
+  within one pyrio version. `str(hud)` is a one-line summary, `snapshot` the file as
+  `read_hud` reads it, and `write()` writes `hud.json` and `decoded.hud.json` the way a
+  client's `User/HudFiles` holds them. `hud_from_game(game, event_number)` writes the HUD
+  at an event of a real game, before or after the play; its `seed` is `None`, and a stat
+  file whose teams no client could field raises `StatFileError`.
+  `python -m pyrio.synthetic` does all of this from the command line (`--suite` writes
+  one HUD per situation the crash-resume path has to restore); it won't replace a HUD
+  without `--force`. The simulation draws from its own seeded generator, never the
+  global one. Moved from the standalone MSB-simulator (`hud_randomizer.py`), which it
+  replaces. `tools/build_synthetic_tables.py` rebuilds the tables from a local copy of
+  Rio Web's database.
+
+### Changed
+
+- `read_game` and `read_hud` given a mapping take tuples as well as lists for JSON
+  arrays, so they read a `SyntheticHUD`'s files directly.
+
+### Fixed
+
+- `HUDSnapshot.is_game_over` is true when the home side goes ten runs ahead under the
+  mercy rule partway through its half inning. The game ends the game there and then
+  (`endOfGameCheck` in the decomp's `match_flow.c`); it had waited for the half to end.
 
 ## [1.0.1] - 2026-12-06
 
