@@ -4,7 +4,7 @@ All notable changes to pyrio are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and pyrio uses
 [semantic versioning](https://semver.org/) from 1.0.0 on.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-13
 
 ### Added
 
@@ -283,5 +283,6 @@ Everything from 0.1.0. Where it went:
 The first packaged release: stat-file parsing, the web client and the domain helpers
 in a flat layout.
 
+[1.1.0]: https://github.com/ProjectRio/pyrio/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ProjectRio/pyrio/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ProjectRio/pyrio/releases/tag/v1.0.0
