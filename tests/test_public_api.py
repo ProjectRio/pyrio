@@ -239,6 +239,25 @@ def test_plot_names():
     assert sorted(plot.__all__) == ["spray_chart", "stadium"]
 
 
+SYNTHETIC = ["SimulationError", "SyntheticHUD", "hud_from_game", "synthetic_hud"]
+
+
+def test_synthetic_names():
+    import pyrio.synthetic
+
+    assert sorted(pyrio.synthetic.__all__) == SYNTHETIC
+    assert all(hasattr(pyrio.synthetic, name) for name in SYNTHETIC)
+
+
+def test_synthetic_hud_fields():
+    import dataclasses
+
+    from pyrio.synthetic import SyntheticHUD
+
+    names = [f.name for f in dataclasses.fields(SyntheticHUD)]
+    assert names == ["encoded", "decoded", "errors", "plays", "seed"]
+
+
 def test_pandas_names():
     pandas = pytest.importorskip("pyrio.pandas", exc_type=ImportError)
     assert pandas.__all__ == ["frame"]

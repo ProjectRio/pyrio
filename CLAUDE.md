@@ -69,6 +69,7 @@ Sources live under `src/pyrio/`. **`import pyrio` is the core**; each separate j
 | `_serialize.py` | `to_jsonable`. |
 | `geometry/` | Stadium geometry from the game's data (`geometry/_data/`): walls, boundary, collision triangles, hazards, physics; and what's the same at every park: the bases, fielder starts, lockouts and `fielder_reach`. Every per-stadium function takes a `Stadium`. |
 | `sim/` | `simulate_hit` and friends, `HitInputs.from_event`, `simulate_contacts`, `play_out` (the live ball), highlights, and `simulate_run` (baserunning). The hit and live ball are ported from RioVisualizer and held to it by `tools/check_live_ball_parity.py`, the running from the frontend's running model by `tools/check_running_parity.py`; `tests/sim/test_goldens.py` and `test_running.py` hold them to recorded results. |
+| `synthetic/` | `synthetic_hud`, `hud_from_game`, `SyntheticHUD`, `SimulationError`: HUD files as a 2.3.0 client writes them mid-game. `synthetic_hud` plays a game up to the moment from tables of real games (`synthetic/_data/tables.json.gz`, rebuilt by `tools/build_synthetic_tables.py` from a local rio-data copy), under the game mode's rules; the box score follows the game's own counting in the decomp (`stat_tracking.c`). Each file is checked against the 2.3.0 loader's rules (`check_client_load`, a port of `MSB_HUDStateLoader.cpp` to keep in step with it) and `read_hud`. `python -m pyrio.synthetic` is its command line. It draws every random value from one `random.Random(seed)`, never the global generator. |
 | `web/` | `RioClient`, `AsyncRioClient`, `DiskCache`, response models, `APIError` hierarchy. The only code that touches the network, and the only importer of httpx. Provisional until Rio web 2.0 settles. |
 | `ratings.py` | `Rating`, `update`, `win_probability` (Glicko-2, Rio web's parameters). |
 | `svg.py` | Stadium drawings and spray charts as SVG strings. Standard library only. |
@@ -79,8 +80,8 @@ Outside the package: `tests/` (mirrors the public namespaces, shares `tests/fixt
 
 **Boundaries, enforced by import-linter (`lint-imports`, contracts in `pyproject.toml`):**
 - Core layers import one way: `_errors`/`_float32` ← `_enum` ← `_codes`/`_characters`/`_names` ← `_stats`/`_team_names` ← `_game` ← `_decode`/`_serialize`.
-- The core imports no public submodule. `geometry` sits on the core, `sim` and `svg` on `geometry`, and `web`, `plot`, `pandas` and `ratings` on top.
-- The core, `geometry`, `sim`, `svg` and `ratings` need only the standard library.
+- The core imports no public submodule. `geometry` sits on the core, `sim` and `svg` on `geometry`, and `web`, `plot`, `pandas`, `ratings` and `synthetic` on top.
+- The core, `geometry`, `sim`, `svg`, `ratings` and `synthetic` need only the standard library.
 - Only `pyrio.web` imports httpx, only `pyrio.pandas` imports pandas, only `pyrio.plot` imports matplotlib. Nothing imports `pyrio.web`.
 - `Stadium` knows nothing about meshes: geometry functions take a `Stadium`, not the other way round.
 

@@ -694,6 +694,9 @@ def test_hud_walk_off():
         (8, 0, 13, False),  # home ahead mid-half, before the last inning
         (8, 2, 13, False),  # the 8th ends with home ahead: the 9th is still played
         (5, 2, 22, True),  # the 5th ends with home 10 ahead: the mercy rule
+        (5, 0, 22, True),  # home goes 10 ahead mid-half: the mercy rule ends it at once
+        (1, 0, 22, True),  # in any inning (endOfGameCheck in match_flow.c)
+        (5, 0, 21, False),  # 9 ahead mid-half: play on
         (9, 2, 12, False),  # the 9th ends level: extra innings
     ],
 )

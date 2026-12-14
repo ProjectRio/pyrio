@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "projectrio"
-version = "1.0.1"
+version = "1.1.0"
 description = "Project Rio for Python: Mario Superstar Baseball stat files, game data and the Rio web API"
 readme = "README.md"
 license = "MIT"
@@ -150,14 +150,14 @@ layers = [
 name = "Public submodules sit above the core, and the core imports none of them"
 type = "layers"
 layers = [
-    "pyrio.web | pyrio.plot | pyrio.pandas | pyrio.ratings",
+    "pyrio.web | pyrio.plot | pyrio.pandas | pyrio.ratings | pyrio.synthetic",
     "pyrio.svg | pyrio.sim",
     "pyrio.geometry",
     "pyrio._errors : pyrio._float32 : pyrio._enum : pyrio._codes : pyrio._characters : pyrio._names : pyrio._stats : pyrio._team_names : pyrio._game : pyrio._decode : pyrio._serialize : pyrio._run_values",
 ]
 
 [[tool.importlinter.contracts]]
-name = "The core, geometry, sim, svg and ratings need only the standard library"
+name = "The core, geometry, sim, svg, ratings and synthetic need only the standard library"
 type = "forbidden"
 source_modules = [
     "pyrio.__main__",
@@ -177,6 +177,7 @@ source_modules = [
     "pyrio.ratings",
     "pyrio.sim",
     "pyrio.svg",
+    "pyrio.synthetic",
 ]
 forbidden_modules = ["httpx", "matplotlib", "pandas"]
 

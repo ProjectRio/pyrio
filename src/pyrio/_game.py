@@ -848,11 +848,15 @@ class HUDSnapshot:
         """The play in this file ended the game.
 
         Rio writes no file after the last play, so this is the only sign a
-        game finished rather than paused. A game ends on a walk-off, when a
-        half inning ends with the game decided (in the last scheduled inning
-        or later, or on the mercy rule's 10-run lead), or after the top half
-        when the home side is already ahead. Quits and crashes don't show in
-        a HUD file. Needs the 2.2.0 header; ``False`` without it.
+        game finished rather than paused. A game ends on a walk-off: the home
+        side ahead in the last scheduled inning or later, or 10 runs ahead
+        under the mercy rule, in any inning and without waiting for the half
+        to end (``endOfGameCheck`` in the decomp's ``match_flow.c``). It also
+        ends when a half inning ends with the game decided (in the last
+        scheduled inning or later, or on the mercy rule's 10-run lead), or
+        after the top half when the home side is already ahead. Quits and
+        crashes don't show in a HUD file. Needs the 2.2.0 header; ``False``
+        without it.
         """
         play, innings = self.play, self.innings_selected
         if play is None or innings is None:
@@ -862,7 +866,7 @@ class HUDSnapshot:
         mercy = self.mercy_rule is not False and abs(lead) >= MERCY_LEAD
         half_over = self.state.outs + (play.outs_during_play or 0) >= _OUTS_PER_HALF
         if self.state.batting_side is Side.HOME:
-            if regulation and lead > 0:
+            if lead > 0 and (regulation or mercy):
                 return True
             return half_over and ((regulation and lead != 0) or mercy)
         return half_over and lead > 0 and (regulation or mercy)
