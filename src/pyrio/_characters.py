@@ -501,6 +501,20 @@ class CharacterAttributes:
         low, high = _JOGGING_SPEEDS[lower // 10], _JOGGING_SPEEDS[lower // 10 + 1]
         return _f32(_f32(high - low) * _f32((speed - lower) / 10) + low)
 
+    @property
+    def throw_speed(self) -> float:
+        """How far a normal throw travels per frame, before air resistance, from ``throwing_power``.
+
+        The game's ``getThrowSpeedBasedOnArmStrengthStat``: ``throwSpeedArray``
+        interpolated between its steps of ten and truncated to a whole number,
+        over 200. Superstar raises it through ``throwing_power``.
+        """
+        lower = self.throwing_power // 10 * 10
+        low, high = _THROW_SPEEDS[lower // 10], _THROW_SPEEDS[lower // 10 + 1]
+        t = min(max(_f32(_f32(self.throwing_power - lower) / 10), 0.0), 1.0)
+        arm = low + int(_f32((high - low) * t))
+        return _f32(arm / 200)
+
     def with_superstar(self) -> CharacterAttributes:
         """The record with superstar on: each boosted stat goes up, to its ceiling if it has one."""
         if self.is_superstar:
@@ -536,6 +550,8 @@ _BAT_REACH: Final = (-0.85, 0.15)
 _TRIMMED_BAT_REACH: Final = (-0.35, 0.35)
 
 # ModifiedSpeedArray[0]: jogging speed at speed 0, 10, ..., 210.
+# throwSpeedArray (gameplay_tables.c), one entry per ten points of throwing power.
+_THROW_SPEEDS: Final = (85, 90, 95, 105, 110, 115, 125, 130, 135, 140, 160, 165)
 _JOGGING_SPEEDS: Final = (
     0.109999999, 0.111000001, 0.112000003, 0.118000001, 0.119000003, 0.119999997,
     0.123999998, 0.125, 0.126000002, 0.130999997, 0.133000001, 0.135000005,

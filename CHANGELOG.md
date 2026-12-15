@@ -23,6 +23,37 @@ All notable changes to pyrio are recorded here. The format follows
   `line_drive_catch_height`, beside the existing `dive_range`. `line_drive_catch_height` is how
   high a fast, low ball can be dived for: 2.5 for every character but DK, whose size takes him
   to 2.775. `tools/extract_character_tables.py` writes the new columns.
+- Catching, from the game's fielding code (mssb-dtk `fielder.c`), in `pyrio.geometry`:
+  - `catches_at(trajectory, frame, character, position)`: every way a human-controlled
+    fielder could catch the ball at one frame of its flight (`STANDARD`, `DIVE`, `JUMP`), each
+    a `Catch` with the point, the distance from the fielder's starting spot, how far they could
+    reach and the `FielderReach`. The fielder is frozen for the position's lockout, then moves
+    as `fielder_reach` has them. A standing catch needs the ball below `catch_height` and within
+    `running + catch_radius`. A fly ball (apex 5 or higher) is dived for on its last frame in the
+    air, a lower one while it's below `line_drive_catch_height`. A jump starts after the
+    lockout and reaches its top (2.1, or 3.8 with Super Jump) as the game's jump does.
+  - `find_catch(trajectory, character, position)`: the first standing catch, else the first
+    dive, else the first jump, or `None`. Every caught ball in the fixture stat files that pyrio
+    can simulate is in reach of the fielder who caught it.
+  - `bobble_chance(character, kind, ...)`: the game's chance of a bobble (`calculateBobble`),
+    by character class and catch kind, higher for a hard hit, doubled for the pitcher on a hard
+    hit, and none with Super Catch. `CatchKind` names the kinds of catch.
+- Throws: `CharacterAttributes.throw_speed`, a normal throw's speed per frame from
+  `throwing_power` (the game's `throwSpeedArray`), and `pyrio.geometry.throw_flight(thrower,
+  receiver, start, target)`, a port of the game's throw setup (`initializeThrowAngle_Speed_Length`):
+  the speed, with a flicked throw, a chemistry throw and Laser Beam each faster, and the angle
+  search for the receiver's glove, with air resistance and gravity, giving a `ThrowFlight` with
+  the frames the throw takes. `speed_type` picks the game's softer throws (eased, lobbed,
+  tossed) too. Every throw in a sweep of plays traced in the game with Bullpen matched in speed,
+  angle and frames; `tests/fixtures/bullpen_throws.json` keeps a sample of them as a test.
+
+### Fixed
+
+- `fielder_reach` gave the fielder one frame too few of running: the game holds a fielder while
+  `framesSinceHit < lockoutDuration`, so they take their first step on the lockout frame itself.
+  Measured in the game with Bullpen, every fielder's first step came on that frame.
+- `FIELDER_LOCKOUT_FRAMES`' note on the computer's fielders: they use the game's second lockout
+  row plus 10 to 30 frames by the computer's difficulty, not a random delay.
 
 ## [1.1.0] - 2026-12-13
 

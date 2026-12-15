@@ -80,10 +80,16 @@ FIELDER_LOCKOUT_FRAMES: Mapping[Position, int] = MappingProxyType(
         Position.RIGHT_FIELD: 50,
     }
 )
-"""Frames after contact before a human-controlled fielder can move.
+"""The frame after contact a human-controlled fielder first moves on.
 
-The human row of the game's ``fielderLockout`` table. The computer's fielders
-are locked out longer at some positions, plus a random delay.
+The game holds every fielder while ``framesSinceHit < lockoutDuration``
+(``fielder.c``), so they're still for this many frames and take their first
+step on the next.
+
+The human row of the game's ``fielderLockout`` table (``initFielders``).
+The computer's fielders use the second row (25, 45, 21, 15, 23, 17, 50, 50, 50)
+plus 10 to 30 frames by the computer's difficulty, half that for the pitcher and
+catcher.
 """
 
 
@@ -143,8 +149,9 @@ def fielder_reach(
 ) -> FielderReach:
     """How far a human-controlled fielder can get ``frames`` frames after contact.
 
-    The game's movement: the fielder is locked out for
-    ``FIELDER_LOCKOUT_FRAMES[position]``, starts from ``FIELDER_START_LOCATIONS``,
+    The game's movement: the fielder is held until frame
+    ``FIELDER_LOCKOUT_FRAMES[position]``, when they take their first step from
+    ``FIELDER_START_LOCATIONS``,
     accelerates to their jogging speed over 15 frames and, with ``sprint``,
     mashes the sprint button every third frame, reaching the full 1.4 times
     jogging speed after five presses. They run straight at the ball.
@@ -160,7 +167,9 @@ def fielder_reach(
         raise ValueError(f"frames must be 0 or more, not {frames}")
     attributes = character.attributes.with_superstar() if is_superstar else character.attributes
     jogging = attributes.jogging_speed
-    control = max(frames - FIELDER_LOCKOUT_FRAMES[position], 0)
+    # The game holds a fielder while framesSinceHit < lockoutDuration, so they take
+    # their first step on frame FIELDER_LOCKOUT_FRAMES[position] itself.
+    control = max(frames - FIELDER_LOCKOUT_FRAMES[position] + 1, 0)
 
     covered = [0.0]  # covered[t]: distance run in the first t frames of control
     speed = 0.0
