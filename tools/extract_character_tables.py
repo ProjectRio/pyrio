@@ -11,8 +11,10 @@ The columns come straight from the game, through the decomp (mssb-dtk):
                             hit-by-pitch check)
       Hit By Pitch Depth, Plate Side and Far Side, in centimetres as the game keeps them.
   FielderHitboxConsts[55][8] character_constants.c, scaled by
-  charSizeMultipliers       main.dol 0x800E8300, as roster_init.c does
-      Dive Range (column 6 of the hitbox row).
+  charSizeMultipliers       main.dol 0x800E8300 and raised to row 54's minimums,
+                            as roster_init.c's setFielderValues does
+      Catch Radius, Pickup Radius, Centred Catch Radius, Catch Height (hitbox[0..3]),
+      Dive Range (hitbox[7]) and Line Drive Catch Height (hitbox[8]).
 
 Usage:
     python tools/extract_character_tables.py [path/to/mssb-dtk] [--check]
@@ -99,7 +101,17 @@ def extract(dtk: pathlib.Path) -> dict[int, dict[str, str]]:
         near, far, front, back, bat_x, bat_z, move, pitching, trimmed = reach
         row = indexes[6 * char + 2] * 3
         depth, inside, outside = hit_by_pitch[row : row + 3]
-        dive = f32(f32(0.01 * fielder[8 * char + 6]) * sizes[2 * char])
+        hitbox = fielder[8 * char : 8 * char + 8]
+        minimums = fielder[8 * 54 : 8 * 55]
+
+        def fielder_hitbox(column: int, minimum: int | None = None) -> str:
+            # hitbox[k] = 0.01f * FielderHitboxConsts[char][column] * charSizeMultipliers[char][0],
+            # then no less than 0.01f * FielderHitboxConsts[54][minimum] (setFielderValues).
+            value = f32(f32(0.01 * hitbox[column]) * sizes[2 * char])  # noqa: B023
+            if minimum is not None:
+                value = max(value, f32(0.01 * minimums[minimum]))  # noqa: B023
+            return shortest(value)
+
         columns[char] = {
             # already in the sheet: checked, not written
             "Horizontal Range Near": shortest(near),
@@ -115,7 +127,12 @@ def extract(dtk: pathlib.Path) -> dict[int, dict[str, str]]:
             "Hit By Pitch Depth": str(int(depth)),
             "Hit By Pitch Plate Side": str(int(inside)),
             "Hit By Pitch Far Side": str(int(outside)),
-            "Dive Range": shortest(dive),
+            "Dive Range": fielder_hitbox(6, 4),
+            "Catch Radius": fielder_hitbox(0, 0),
+            "Pickup Radius": fielder_hitbox(1),
+            "Centred Catch Radius": fielder_hitbox(2),
+            "Catch Height": fielder_hitbox(3, 1),
+            "Line Drive Catch Height": fielder_hitbox(7, 5),
         }
     return columns
 

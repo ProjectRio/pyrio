@@ -173,6 +173,8 @@ GEOMETRY = [
     "clears_wall",
     "fielder_reach",
     "hazards",
+    "mesh",
+    "park_sheet",
     "physics",
     "triangles",
     "wall_at",

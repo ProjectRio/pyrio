@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from functools import cache
-from typing import TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 from .._enum import CodeEnum
 from . import _files
@@ -13,7 +14,7 @@ from ._point import Point
 if TYPE_CHECKING:
     from .._codes import Stadium
 
-__all__ = ["Surface", "Triangle", "triangles"]
+__all__ = ["Surface", "Triangle", "mesh", "triangles"]
 
 MeshTriangle: TypeAlias = tuple[Point, Point, Point, int]
 """A triangle as the game stores it: mesh space (Y down) and its raw collision tag."""
@@ -58,6 +59,21 @@ class Triangle:
     is_foul: bool
 
 
+def mesh(stadium: Stadium) -> dict[str, Any]:
+    """The stadium's collision mesh from the game files, as JSON data.
+
+    ``{"Triangle Collections": [...]}``: boxes of triangle lists and strips,
+    grouped as the game groups them, each point with its collision type. The
+    points are in the mesh's own space, whose ``y`` points down;
+    :func:`triangles` unrolls the strips and flips ``y`` into field
+    coordinates. This is for tools that draw or export the stadium themselves.
+    A damaged bundled copy raises ``RuntimeError``. Each call returns a new
+    copy, so the caller may change it.
+    """
+    data: dict[str, Any] = json.loads(_files.mesh_text(stadium))
+    return data
+
+
 @cache
 def mesh_triangles(stadium: Stadium) -> tuple[MeshTriangle, ...]:
     """The stadium's collision triangles in mesh space, in the game's order.
@@ -67,7 +83,7 @@ def mesh_triangles(stadium: Stadium) -> tuple[MeshTriangle, ...]:
     along a ray, the first triangle wins.
     """
     out: list[MeshTriangle] = []
-    for box in _files.mesh(stadium)["Triangle Collections"]:
+    for box in _files.shared_mesh(stadium)["Triangle Collections"]:
         for collection in box["Triangles"]:
             points = collection["Points"]
             strip = collection["CollectionType"] != 0

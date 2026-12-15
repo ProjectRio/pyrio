@@ -32,8 +32,8 @@ def _manifest() -> dict[str, dict[str, Any]]:
 
 
 @cache
-def mesh(stadium: Stadium) -> dict[str, Any]:
-    """The stadium's collision mesh, checked against ``MANIFEST.json``.
+def mesh_text(stadium: Stadium) -> str:
+    """The stadium's collision mesh as JSON text, checked against ``MANIFEST.json``.
 
     The meshes are copied from RioVisualizer's extraction of the game files.
     The manifest records each one's sha256, so a damaged or edited copy raises
@@ -48,14 +48,25 @@ def mesh(stadium: Stadium) -> dict[str, Any]:
             f"the bundled collision mesh for {stadium.label} is damaged: "
             f"sha256 {got}, MANIFEST.json says {want}"
         )
-    data: dict[str, Any] = json.loads(raw)
+    return raw.decode("utf-8")
+
+
+@cache
+def park_sheet_text(stadium: Stadium) -> str:
+    return _read_text("parks", f"{stadium.label}.park.json")
+
+
+@cache
+def shared_mesh(stadium: Stadium) -> dict[str, Any]:
+    """The stadium's collision mesh, parsed once and shared: don't mutate it."""
+    data: dict[str, Any] = json.loads(mesh_text(stadium))
     return data
 
 
 @cache
-def park_sheet(stadium: Stadium) -> dict[str, Any]:
-    """The stadium's park sheet: surface physics, hazards and the hazards' meshes."""
-    sheet: dict[str, Any] = json.loads(_read_text("parks", f"{stadium.label}.park.json"))
+def shared_park_sheet(stadium: Stadium) -> dict[str, Any]:
+    """The stadium's park sheet, parsed once and shared: don't mutate it."""
+    sheet: dict[str, Any] = json.loads(park_sheet_text(stadium))
     return sheet
 
 

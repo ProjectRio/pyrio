@@ -447,9 +447,28 @@ class CharacterAttributes:
     hit_by_pitch_far_side: float
     """How far the hit-by-pitch box reaches from the batter away from the plate."""
 
-    # fielding (the game's FielderHitboxConsts, scaled by the character's size)
+    # fielding: the game's fielder hitbox (FielderHitboxConsts, scaled by the
+    # character's size and raised to the game's minimums in setFielderValues)
     dive_range: float
     """How far a diving catch reaches, in field units."""
+    catch_radius: float
+    """How close along the ground a ball in play must pass to be caught (``hitbox[0]``)."""
+    pickup_radius: float
+    """The catch radius when the ball can't be caught on the run: loose, off a
+    wall, slow on the ground, or the catcher's (``hitbox[1]``)."""
+    centred_catch_radius: float
+    """Within this of the fielder's path a running catch is taken in front of
+    the body; further out it's a catch to the side (``hitbox[2]``)."""
+    catch_height: float
+    """The top of the catch zone: a ball has to be below this to be caught
+    standing or running, or dived for when slow (``hitbox[3]``)."""
+    line_drive_catch_height: float
+    """The highest a low ball can be dived for when it's moving fast (``hitbox[8]``).
+
+    The game's floor of 2.5 sets it for every character but DK, whose size
+    takes him to 2.775. A ball with an apex of 5 or more is a fly ball, whose
+    dive has no height limit.
+    """
 
     # star moves
     captain_star: CaptainStar | None
@@ -582,6 +601,11 @@ def _from_row(row: dict[str, str]) -> CharacterAttributes:
         hit_by_pitch_plate_side=number("Hit By Pitch Plate Side") / 100,
         hit_by_pitch_far_side=number("Hit By Pitch Far Side") / 100,
         dive_range=float(row["Dive Range"]),
+        catch_radius=float(row["Catch Radius"]),
+        pickup_radius=float(row["Pickup Radius"]),
+        centred_catch_radius=float(row["Centred Catch Radius"]),
+        catch_height=float(row["Catch Height"]),
+        line_drive_catch_height=float(row["Line Drive Catch Height"]),
         captain_star=CaptainStar(captain_star) if captain_star else None,
         star_pitch=StarPitch(number("Non-Captain Star Pitch")),
         star_swing=StarSwing(number("Non-Captain Star Hit")),

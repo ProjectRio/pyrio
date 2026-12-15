@@ -9,7 +9,7 @@ from collections import Counter
 import pytest
 
 from pyrio import Stadium
-from pyrio.geometry import Surface, _files, triangles
+from pyrio.geometry import Surface, _files, hazards, mesh, park_sheet, triangles
 
 
 def test_every_stadium_has_a_mesh():
@@ -37,17 +37,17 @@ def test_a_damaged_mesh_is_refused(monkeypatch: pytest.MonkeyPatch):
     manifest = {k: dict(v) for k, v in _files._manifest().items()}
     manifest["Toy Field.json"]["sha256"] = "0" * 64
     monkeypatch.setattr(_files, "_manifest", lambda: manifest)
-    _files.mesh.cache_clear()
+    _files.mesh_text.cache_clear()
     try:
         with pytest.raises(RuntimeError, match="damaged"):
-            _files.mesh(Stadium.TOY_FIELD)
+            mesh(Stadium.TOY_FIELD)
     finally:
-        _files.mesh.cache_clear()
+        _files.mesh_text.cache_clear()
 
 
 def test_every_manifest_entry_matches():
     for stadium in Stadium:
-        _files.mesh(stadium)  # raises if the sha256 differs
+        mesh(stadium)  # raises if the sha256 differs
     assert len(_files._manifest()) == len(Stadium)
 
 
@@ -56,10 +56,35 @@ def test_importing_reads_no_data():
         "import pyrio.geometry, pyrio.sim\n"
         "from pyrio.geometry import _files\n"
         "f = _files\n"
-        "fns = (f.mesh, f.park_sheet, f.outline, f.wall_table, f._manifest)\n"
+        "fns = (f.mesh_text, f.park_sheet_text, f.shared_mesh, f.shared_park_sheet,"
+        " f.outline, f.wall_table, f._manifest)\n"
         "print(sum(f.cache_info().currsize for f in fns))"
     )
     out = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     ).stdout.strip()
     assert out == "0"
+
+
+def test_the_raw_mesh_is_what_triangles_reads():
+    data = mesh(Stadium.MARIO_STADIUM)
+    assert data == _files.shared_mesh(Stadium.MARIO_STADIUM)
+    assert data["Triangle Collections"]
+
+
+def test_the_raw_data_is_a_fresh_copy_each_call():
+    first = mesh(Stadium.YOSHI_PARK)
+    first["Triangle Collections"].clear()
+    first["extra"] = 1
+    assert mesh(Stadium.YOSHI_PARK)["Triangle Collections"]
+    assert "extra" not in mesh(Stadium.YOSHI_PARK)
+    sheet = park_sheet(Stadium.YOSHI_PARK)
+    sheet["hazards"].clear()
+    assert park_sheet(Stadium.YOSHI_PARK)["hazards"]
+    assert hazards(Stadium.YOSHI_PARK)
+
+
+def test_every_stadium_has_a_park_sheet():
+    for stadium in Stadium:
+        sheet = park_sheet(stadium)
+        assert {"physics", "hazards"} <= set(sheet)
