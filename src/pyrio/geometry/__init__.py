@@ -25,8 +25,8 @@ from ._fielders import (
     FielderReach,
     fielder_reach,
 )
-from ._mesh import Surface, Triangle, triangles
-from ._park import Hazard, HazardKind, StadiumPhysics, hazards, physics
+from ._mesh import Surface, Triangle, mesh, triangles
+from ._park import Hazard, HazardKind, StadiumPhysics, hazards, park_sheet, physics
 from ._point import Point
 from ._walls import WallSegment, clears_wall, wall_at, wall_crossing, walls
 
@@ -49,6 +49,8 @@ __all__ = [
     "clears_wall",
     "fielder_reach",
     "hazards",
+    "mesh",
+    "park_sheet",
     "physics",
     "triangles",
     "wall_at",

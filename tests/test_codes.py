@@ -135,3 +135,35 @@ def test_side():
     assert Side.HOME.other is Side.AWAY
     assert Side.AWAY.other is Side.HOME
     assert str(Side.HOME) == "Home"
+
+
+def test_caught():
+    # setAtBatResult gives these four only from a caught ball (or an infield fly).
+    caught = {r for r in AtBatResult if r.is_caught}
+    assert caught == {
+        AtBatResult.CAUGHT_LINE_DRIVE,
+        AtBatResult.CAUGHT,
+        AtBatResult.SACRIFICE_FLY,
+        AtBatResult.FOUL_CATCH,
+    }
+    assert all(r.is_out for r in caught)
+
+
+def test_caught_results_were_caught_in_real_games():
+    from pathlib import Path
+
+    from pyrio import read_game
+
+    files = sorted((Path(__file__).parent / "fixtures" / "stat_files" / "2.3.0").rglob("*.json"))
+    seen = 0
+    for path in files:
+        for event in read_game(path).events:
+            if not event.result.is_caught:
+                continue
+            assert event.contact is not None
+            assert event.contact.secondary_result in (
+                SecondaryContactResult.OUT_CAUGHT,
+                SecondaryContactResult.SACRIFICE_FLY,
+            )
+            seen += 1
+    assert seen > 0

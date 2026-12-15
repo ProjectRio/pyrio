@@ -277,6 +277,24 @@ def test_batting_box_and_fielding_attributes_come_from_the_game():
     assert Character.DK.attributes.dive_range == 3.33
 
 
+def test_fielder_hitbox_comes_from_the_game():
+    # FielderHitboxConsts scaled by size and raised to row 54's minimums (setFielderValues).
+    mario = Character.MARIO.attributes
+    assert mario.catch_radius == pytest.approx(1.17 * 1.18, abs=1e-6)
+    assert mario.pickup_radius == pytest.approx(0.80 * 1.18, abs=1e-6)
+    assert mario.centred_catch_radius == pytest.approx(0.75 * 1.18, abs=1e-6)
+    assert mario.catch_height == pytest.approx(1.85 * 1.18, abs=1e-6)
+    assert Character.BOWSER.attributes.catch_height == 2.69  # size 1.0
+
+
+def test_line_drive_catch_height_is_the_floor_except_for_dk():
+    # RioVisualizer's 2.5 and 2.78: DK's 250 * 1.11 clears the game's 2.5 floor.
+    heights = {c: c.attributes.line_drive_catch_height for c in Character}
+    assert heights.pop(Character.DK) == 2.775
+    assert set(heights.values()) == {2.5}
+    assert Character.DK.attributes.with_superstar().line_drive_catch_height == 2.775
+
+
 def test_bat_reach_depends_on_a_trimmed_bat():
     assert Character.MARIO.attributes.bat_reach == (-0.85, 0.15)
     assert Character.DK.attributes.has_trimmed_bat

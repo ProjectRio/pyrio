@@ -43,7 +43,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeAlias, cast
 from .._codes import Stadium
 from .._float32 import f32 as _f32
 from ..geometry import HazardKind, physics
-from ..geometry._files import park_sheet
+from ..geometry._files import shared_park_sheet
 from ..geometry._mesh import FOUL_BIT, MeshTriangle, Surface, mesh_triangles
 from ._hit import Mod
 from ._physics import GRAVITY_PER_FRAME_SQUARED, VELOCITY_KEPT_PER_FRAME
@@ -921,7 +921,7 @@ class _LiveBall:
     def __init__(self, stadium: Stadium, options: _Options) -> None:
         self.options = options
         self.rng = random.Random(options.seed)
-        sheet = park_sheet(stadium)
+        sheet = shared_park_sheet(stadium)
         surface = physics(stadium)
         self.bounce = (
             surface.first_bounce_vertical_keep,

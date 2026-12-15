@@ -1,18 +1,20 @@
 """Each stadium's hazards and surface physics, from its park sheet.
 
 The park sheets come from RioVisualizer, which built them from the decomp's
-``sta_c1.c`` .. ``sta_c6.c``. ``.park.json`` is an internal file format: outside
-``pyrio.geometry`` only the live ball reads it, for the hazards' behaviour.
+``sta_c1.c`` .. ``sta_c6.c``. :func:`~pyrio.geometry.park_sheet` hands out the
+raw sheet; inside pyrio only the live ball reads it besides this module, for
+the hazards' behaviour.
 """
 
 from __future__ import annotations
 
 import copy
+import json
 from dataclasses import dataclass
 from enum import Enum
 from functools import cache
 from types import MappingProxyType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from . import _files
 
@@ -22,7 +24,7 @@ if TYPE_CHECKING:
     from .._codes import Stadium
     from ._point import Point
 
-__all__ = ["Hazard", "HazardKind", "StadiumPhysics", "hazards", "physics"]
+__all__ = ["Hazard", "HazardKind", "StadiumPhysics", "hazards", "park_sheet", "physics"]
 
 
 class HazardKind(Enum):
@@ -95,10 +97,23 @@ class StadiumPhysics:
     """
 
 
+def park_sheet(stadium: Stadium) -> dict[str, Any]:
+    """The stadium's park sheet, as JSON data.
+
+    ``{"id", "physics", "meshes", "hazards"}``: the surface physics, each hazard
+    and set piece, and the hazards' own meshes, built from the decomp's
+    ``sta_c1.c`` .. ``sta_c6.c``. :func:`physics` and :func:`hazards` read it;
+    it's here for tools that draw the hazards themselves. Each call returns a
+    new copy, so the caller may change it.
+    """
+    sheet: dict[str, Any] = json.loads(_files.park_sheet_text(stadium))
+    return sheet
+
+
 @cache
 def physics(stadium: Stadium) -> StadiumPhysics:
     """The stadium's ground and wall physics."""
-    sheet = _files.park_sheet(stadium)["physics"]
+    sheet = _files.shared_park_sheet(stadium)["physics"]
     first, later, landing, bounce, rolling = sheet["bounce"]
     return StadiumPhysics(
         ground_height=sheet["groundY"],
@@ -116,7 +131,7 @@ def physics(stadium: Stadium) -> StadiumPhysics:
 def hazards(stadium: Stadium) -> tuple[Hazard, ...]:
     """The stadium's hazards and set pieces, in the park sheet's order."""
     out: list[Hazard] = []
-    for entry in _files.park_sheet(stadium)["hazards"]:
+    for entry in _files.shared_park_sheet(stadium)["hazards"]:
         location = entry.get("pos")
         out.append(
             Hazard(

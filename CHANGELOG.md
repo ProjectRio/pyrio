@@ -4,6 +4,26 @@ All notable changes to pyrio are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and pyrio uses
 [semantic versioning](https://semver.org/) from 1.0.0 on.
 
+## [1.2.0] - Unreleased
+
+### Added
+
+- `pyrio.geometry.mesh(stadium)` and `park_sheet(stadium)`: a stadium's collision mesh and
+  park sheet as the JSON data pyrio's geometry is built from, for tools that draw or export
+  stadiums themselves (RioVisualizer kept its own copies of both). Each call returns a new
+  copy, so the caller may change it; a damaged bundled mesh still raises `RuntimeError`.
+- `AtBatResult.is_caught`: the batter was out on a caught ball. True for `CAUGHT`,
+  `CAUGHT_LINE_DRIVE`, `SACRIFICE_FLY` and `FOUL_CATCH`: the game's `setAtBatResult` gives all
+  four only from a caught ball, choosing by where it was caught and whether a runner scored
+  after it. `CAUGHT` and `CAUGHT_LINE_DRIVE` also cover an infield fly, on which the batter is
+  out even if the ball drops.
+- The fielder hitbox on `CharacterAttributes`, from the game's `FielderHitboxConsts` scaled by
+  the character's size and raised to the game's minimums, as `setFielderValues` does:
+  `catch_radius`, `pickup_radius`, `centred_catch_radius`, `catch_height` and
+  `line_drive_catch_height`, beside the existing `dive_range`. `line_drive_catch_height` is how
+  high a fast, low ball can be dived for: 2.5 for every character but DK, whose size takes him
+  to 2.775. `tools/extract_character_tables.py` writes the new columns.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added
@@ -283,6 +303,7 @@ Everything from 0.1.0. Where it went:
 The first packaged release: stat-file parsing, the web client and the domain helpers
 in a flat layout.
 
+[1.2.0]: https://github.com/ProjectRio/pyrio/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/ProjectRio/pyrio/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ProjectRio/pyrio/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ProjectRio/pyrio/releases/tag/v1.0.0

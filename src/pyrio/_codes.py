@@ -345,6 +345,19 @@ class AtBatResult(CodeEnum):
         """The batter was put out: strikeout, out, a catch, sacrifice fly or double play."""
         return self in _OUTS
 
+    @property
+    def is_caught(self) -> bool:
+        """The batter was out on a ball a fielder caught: a catch, sacrifice fly or foul catch.
+
+        The game's ``setAtBatResult`` gives all four from a caught ball, and
+        picks between them by where it was caught: in foul territory a foul
+        catch; with a runner scoring after the catch a sacrifice fly (which
+        needs a real catch); otherwise ``CAUGHT`` or ``CAUGHT_LINE_DRIVE`` by
+        the hit's vertical angle. Those two are also given for an infield fly,
+        on which the batter is out even if the ball drops.
+        """
+        return self in _CAUGHT
+
 
 _HIT_BASES = {
     AtBatResult.SINGLE: 1,
@@ -360,6 +373,14 @@ _OUTS = frozenset(
         AtBatResult.CAUGHT,
         AtBatResult.SACRIFICE_FLY,
         AtBatResult.DOUBLE_PLAY,
+        AtBatResult.FOUL_CATCH,
+    }
+)
+_CAUGHT = frozenset(
+    {
+        AtBatResult.CAUGHT_LINE_DRIVE,
+        AtBatResult.CAUGHT,
+        AtBatResult.SACRIFICE_FLY,
         AtBatResult.FOUL_CATCH,
     }
 )
