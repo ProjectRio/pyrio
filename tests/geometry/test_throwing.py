@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from pyrio import Character, Position
@@ -67,3 +70,53 @@ def test_a_throw_that_cannot_carry_lands_short():
     assert throw.frames is None
     with pytest.raises(ValueError, match="receiver_frames"):
         throw_flight(Character.MARIO, Character.MARIO, _FROM_SHORT, _FIRST, receiver_frames=-1)
+
+
+def test_softer_throws():
+    normal = throw_flight(Character.MARIO, Character.LUIGI, _FROM_SHORT, _FIRST)
+    eased = throw_flight(Character.MARIO, Character.LUIGI, _FROM_SHORT, _FIRST, speed_type=4)
+    assert eased.speed == pytest.approx(normal.speed * 0.9)
+    lob = throw_flight(Character.MARIO, Character.LUIGI, _FROM_SHORT, _FIRST, speed_type=7)
+    assert lob.speed == pytest.approx(0.35)  # 34 away: the long lob
+    toss = throw_flight(Character.MARIO, Character.LUIGI, _FROM_SHORT, _FIRST, speed_type=8)
+    assert toss.speed == pytest.approx(0.25)
+    # A chemistry throw speeds up only a full-speed throw or faster; a flick speeds up any.
+    chem = throw_flight(
+        Character.MARIO, Character.LUIGI, _FROM_SHORT, _FIRST, speed_type=4, is_chemistry=True
+    )
+    assert chem.speed == eased.speed
+    flick = throw_flight(
+        Character.MARIO, Character.LUIGI, _FROM_SHORT, _FIRST, speed_type=4, is_flicked=True
+    )
+    assert flick.speed == normal.speed
+    with pytest.raises(ValueError, match="speed_type"):
+        throw_flight(Character.MARIO, Character.LUIGI, _FROM_SHORT, _FIRST, speed_type=11)
+
+
+class _NoGlove:
+    """The receiver a throw to the cutoff man is aimed at: none, with no catch height."""
+
+    class attributes:  # noqa: N801
+        catch_height = 0.0
+
+
+def test_throws_match_the_game():
+    # Throws the game made in Bullpen traces: its own speed, angle and frame estimate.
+    data = json.loads(
+        (Path(__file__).parent.parent / "fixtures" / "bullpen_throws.json").read_text()
+    )
+    assert len(data["throws"]) > 10
+    for throw in data["throws"]:
+        receiver = Character(throw["receiver"]) if throw["receiver"] is not None else _NoGlove
+        flight = throw_flight(
+            Character(throw["thrower"]),
+            receiver,  # pyright: ignore[reportArgumentType]
+            tuple(throw["start"]),
+            tuple(throw["target"]),
+            speed_type=throw["speed_type"],
+            receiver_frames=throw["receiver_frames"],
+        )
+        game = throw["game"]
+        assert flight.speed == pytest.approx(game["speed"], abs=1e-4), throw
+        assert flight.angle == pytest.approx(game["angle"], abs=1e-4), throw
+        assert flight.frames == (None if game["frames"] == 600 else game["frames"]), throw

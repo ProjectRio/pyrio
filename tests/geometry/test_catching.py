@@ -48,8 +48,8 @@ def test_a_liner_is_dived_for_only_below_the_line_drive_height():
     # out of a jump's reach: below his line-drive height of 2.5 he dives for
     # it, above it he can't. DK's hitbox reaches 2.775 either way.
     x, _, z = FIELDER_START_LOCATIONS[Position.SHORTSTOP]
-    low = _line(2.4, (0.0, 0.0), (x - 3.0, z + 40.0), 80)
-    high = _line(2.6, (0.0, 0.0), (x - 3.0, z + 40.0), 80)
+    low = _line(2.4, (0.0, 0.0), (x - 2.5, z + 40.0), 80)
+    high = _line(2.6, (0.0, 0.0), (x - 2.5, z + 40.0), 80)
     dive = find_catch(low, Character.MARIO, Position.SHORTSTOP)
     assert dive is not None
     assert dive.kind is CatchKind.DIVE

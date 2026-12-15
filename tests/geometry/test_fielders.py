@@ -29,8 +29,10 @@ def test_the_bases_are_the_games():
 
 def test_a_fielder_goes_nowhere_during_the_lockout():
     lockout = FIELDER_LOCKOUT_FRAMES[Position.CENTER_FIELD]
-    reach = fielder_reach(Character.MARIO, Position.CENTER_FIELD, lockout)
+    reach = fielder_reach(Character.MARIO, Position.CENTER_FIELD, lockout - 1)
     assert (reach.running, reach.diving) == (0.0, 0.0)
+    first = fielder_reach(Character.MARIO, Position.CENTER_FIELD, lockout, sprint=False)
+    assert first.running == pytest.approx(Character.MARIO.attributes.jogging_speed / 15)
     assert reach.start == FIELDER_START_LOCATIONS[Position.CENTER_FIELD]
     assert reach.reaches(reach.start)
 
@@ -38,9 +40,9 @@ def test_a_fielder_goes_nowhere_during_the_lockout():
 def test_a_fielder_accelerates_to_jogging_speed_without_sprinting():
     lockout = FIELDER_LOCKOUT_FRAMES[Position.LEFT_FIELD]
     jogging = Character.MARIO.attributes.jogging_speed
-    ramp = fielder_reach(Character.MARIO, Position.LEFT_FIELD, lockout + 15, sprint=False)
+    ramp = fielder_reach(Character.MARIO, Position.LEFT_FIELD, lockout + 14, sprint=False)
     assert ramp.running == pytest.approx(jogging * sum(range(1, 16)) / 15)
-    later = fielder_reach(Character.MARIO, Position.LEFT_FIELD, lockout + 25, sprint=False)
+    later = fielder_reach(Character.MARIO, Position.LEFT_FIELD, lockout + 24, sprint=False)
     assert later.running - ramp.running == pytest.approx(10 * jogging)
 
 

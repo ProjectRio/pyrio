@@ -43,8 +43,17 @@ All notable changes to pyrio are recorded here. The format follows
   receiver, start, target)`, a port of the game's throw setup (`initializeThrowAngle_Speed_Length`):
   the speed, with a flicked throw, a chemistry throw and Laser Beam each faster, and the angle
   search for the receiver's glove, with air resistance and gravity, giving a `ThrowFlight` with
-  the frames the throw takes. The softer throws the game picks when no runner is in danger
-  aren't modelled.
+  the frames the throw takes. `speed_type` picks the game's softer throws (eased, lobbed,
+  tossed) too. Every throw in a sweep of plays traced in the game with Bullpen matched in speed,
+  angle and frames; `tests/fixtures/bullpen_throws.json` keeps a sample of them as a test.
+
+### Fixed
+
+- `fielder_reach` gave the fielder one frame too few of running: the game holds a fielder while
+  `framesSinceHit < lockoutDuration`, so they take their first step on the lockout frame itself.
+  Measured in the game with Bullpen, every fielder's first step came on that frame.
+- `FIELDER_LOCKOUT_FRAMES`' note on the computer's fielders: they use the game's second lockout
+  row plus 10 to 30 frames by the computer's difficulty, not a random delay.
 
 ## [1.1.0] - 2026-12-13
 
