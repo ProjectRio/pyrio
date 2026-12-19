@@ -620,6 +620,34 @@ def test_hud_before_2_2_0_has_no_header():
     assert hud.away_logo is None
 
 
+def test_hud_reads_the_version_it_records():
+    """2.2.0 wrote the game id in decimal and 2.3.0 in hex, so a HUD that says
+    which client wrote it is read by that, even under a caller's wrong guess."""
+    data = load(FIXTURES / "hud.json")
+    data["Version"] = "2.2.0"
+    for guess in (None, "2.3.0", Version(2, 3, 0)):
+        hud = read_hud(data, version=guess)
+        assert hud.version == Version(2, 2, 0)
+        assert hud.game_id == 3896251267
+
+
+def test_hud_without_a_version_uses_the_callers():
+    hud = read_hud(FIXTURES / "hud.json", version="2.2.0")
+    assert hud.version == Version(2, 2, 0)
+
+
+def test_hud_without_a_version_needs_the_callers():
+    with pytest.raises(StatFileError, match="pass version="):
+        read_hud(FIXTURES / "hud.json")
+
+
+def test_hud_with_a_version_it_cannot_parse_says_so():
+    data = load(FIXTURES / "hud.json")
+    data["Version"] = "not a version"
+    with pytest.raises(StatFileError, match="Version"):
+        read_hud(data, version="2.2.0")
+
+
 def test_hud_play_is_the_stat_file_event():
     # The fixture's HUD file is the last frame Rio wrote for the fixture game.
     hud = read_hud(FIXTURES / "hud.json", version="2.2.0")

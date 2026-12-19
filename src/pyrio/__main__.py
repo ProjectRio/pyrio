@@ -36,13 +36,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     decode.add_argument("--events", action="store_true", help="also list every event")
     decode.add_argument("--json", action="store_true", help="print the decoded model as JSON")
     decode.add_argument(
-        "--hud", metavar="VERSION", help="read FILE as a HUD file written by client VERSION"
+        "--hud",
+        nargs="?",
+        const="",
+        metavar="VERSION",
+        help="read FILE as a HUD file; VERSION is the client that wrote it, needed only for "
+        "files from before 2.3.0, which don't record it",
     )
     args = parser.parse_args(argv)
 
     try:
         if args.hud is not None:
-            model: object = read_hud(args.file, version=args.hud)
+            model: object = read_hud(args.file, version=args.hud or None)
             text = json.dumps(to_jsonable(model), indent=2)
         else:
             game = read_game(args.file)

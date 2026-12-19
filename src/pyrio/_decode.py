@@ -887,22 +887,35 @@ def _fielding(node: _Node, team: Team, rules: _Rules) -> Fielding:
 _HUD_EVENT = re.compile(r"(\d+)([ab]?)")
 
 
-def read_hud(source: Source, *, version: Version | str) -> HUDSnapshot:
+def read_hud(source: Source, *, version: Version | str | None = None) -> HUDSnapshot:
     """Decode a HUD file (``hud.json`` or ``decoded.hud.json``) into a :class:`~pyrio.HUDSnapshot`.
 
-    HUD files don't say which client wrote them, and the same label means
-    different things in different versions (2.3.0 even writes the game id in
-    hex where 2.2.0 wrote decimal), so the caller passes ``version``: a
-    :class:`~pyrio.Version` or a string such as ``"2.3.0"``. The client that
+    The same label means different things in different client versions (2.3.0
+    even writes the game id in hex where 2.2.0 wrote decimal), so the decoder
+    has to know which client wrote the file. Clients from 2.3.0 say, in a
+    ``"Version"`` key like a stat file's, and that is what is used. Older HUD
+    files don't, so for them the caller passes ``version``: a
+    :class:`~pyrio.Version` or a string such as ``"2.2.0"``. The client that
     writes a HUD file also writes the stat files beside it, and they say.
+
+    A file that records its version is read by it, whatever ``version`` says:
+    the file knows which client wrote it. A file that records none, read with
+    no ``version``, raises :class:`~pyrio.StatFileError`.
     """
-    if isinstance(version, str):
+    data, path = _load(source)
+    root = _Node(data, "", path)
+    if root.has("Version"):
+        version = _file_version(root)
+    elif version is None:
+        raise root.error(
+            "this HUD file doesn't say which client wrote it (clients before 2.3.0 don't): "
+            "pass version=, read from a stat file the same client wrote"
+        )
+    elif isinstance(version, str):
         try:
             version = Version.parse(version)
         except ValueError as err:
             raise StatFileError(str(err)) from err
-    data, path = _load(source)
-    root = _Node(data, "", path)
     rules = _rules(version)
     nodes = _roster_nodes(root, rules)
     away_roster, home_roster = _build_rosters(nodes, rules)

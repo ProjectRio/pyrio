@@ -18,6 +18,7 @@ from .._codes import (
     StealType,
 )
 from .._team_names import TeamName, team_name
+from ._checks import CLIENT_VERSION
 from ._play import MAX_INNINGS
 
 if TYPE_CHECKING:
@@ -109,6 +110,7 @@ def assemble(moment: Moment) -> JsonDict:
     """The HUD, with coded values still as pyrio enums; ``render`` writes it out."""
     m = moment
     hud: JsonDict = {
+        "Version": CLIENT_VERSION,
         "GameID": f"{m.game_id:x}",
         "TagSetID": m.tag_set_id,
         "Loaded from HUD": 0,
