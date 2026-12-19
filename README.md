@@ -59,7 +59,9 @@ runner_on_third = [e for e in game.events if Bases.THIRD in e.state.bases]
 client from 0.1.7 on, encoded or decoded. Every per-version difference (the 1.9.2
 home/away flip, hex and decimal game ids, the pre-2.3.0 result labels, renamed keys)
 is handled once, in the decoder, so the objects you get are the same whatever wrote
-the file. `read_hud` reads a live HUD file the same way.
+the file. `read_hud` reads a live HUD file the same way. A HUD from a 2.3.0 client
+records which client wrote it; for an older one, pass `version=` (the stat files the same
+client writes say).
 
 From the command line:
 

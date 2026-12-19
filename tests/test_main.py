@@ -41,6 +41,17 @@ def test_decode_hud(capsys: pytest.CaptureFixture[str]):
     assert json.loads(capsys.readouterr().out)["event_number"] == 210
 
 
+def test_decode_hud_reads_the_version_the_file_records(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    data = json.loads((FIXTURES / "hud.json").read_text())
+    data["Version"] = "2.2.0"
+    path = tmp_path / "hud.json"
+    path.write_text(json.dumps(data))
+    assert main(["decode", str(path), "--hud"]) == 0
+    assert json.loads(capsys.readouterr().out)["version"] == "2.2.0"
+
+
 def test_errors_exit_1(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
     bad = tmp_path / "bad.json"
     bad.write_text("{}")

@@ -773,7 +773,8 @@ class HUDSnapshot:
     """
 
     version: Version
-    """The client version that wrote the file, as the caller supplied it."""
+    """The client version that wrote the file: its own ``"Version"`` key (from Rio 2.3.0),
+    else the ``version`` the caller passed to :func:`pyrio.read_hud`."""
     game_id: int | None
     """From Rio 2.2.0."""
     tag_set_id: int | None

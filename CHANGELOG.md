@@ -4,6 +4,18 @@ All notable changes to pyrio are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and pyrio uses
 [semantic versioning](https://semver.org/) from 1.0.0 on.
 
+## [Unreleased]
+
+### Changed
+
+- **`read_hud` reads the client version from the HUD file.** Clients from 2.3.0 write a
+  `"Version"` key into the HUD, spelled as in stat files (ProjectRio#186). When it's there,
+  `read_hud` decodes by it and ignores `version`, since the file knows which client wrote
+  it. `version` is now optional and only needed for older HUD files, which record none;
+  reading one of those without it raises `StatFileError`. `HUDSnapshot.version` is
+  whichever was used. `pyrio decode FILE --hud` takes VERSION only for older files.
+- Synthetic HUDs (`pyrio.synthetic`) write `"Version": "2.3.0"`, as a 2.3.0 client does.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added
